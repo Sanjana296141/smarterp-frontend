@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@import "@fontsource/poppins";
+
+html,
+body,
+#root{
+    height:100%;
+}
+
+body{
+    margin:0;
+    font-family:"Poppins",sans-serif;
+    background:#0B1120;
+}

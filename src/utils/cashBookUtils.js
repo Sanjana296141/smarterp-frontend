@@ -1,0 +1,354 @@
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
+/* ==========================================
+   PRINT CASH BOOK
+========================================== */
+
+export const printCashBook = (report) => {
+
+  const printWindow = window.open("", "", "width=1200,height=800");
+
+  const transactions = report.cash_book || [];
+
+  printWindow.document.write(`
+
+  <html>
+
+  <head>
+
+    <title>Cash Book</title>
+
+    <style>
+
+      body{
+        font-family:Arial,Helvetica,sans-serif;
+        padding:40px;
+        color:#222;
+      }
+
+      h1{
+        text-align:center;
+        margin-bottom:5px;
+      }
+
+      h2{
+        text-align:center;
+        margin-top:0;
+        color:#666;
+        font-weight:normal;
+      }
+
+      table{
+        width:100%;
+        border-collapse:collapse;
+        margin-top:30px;
+      }
+
+      th{
+        background:#1F2937;
+        color:white;
+        padding:12px;
+        border:1px solid #ccc;
+      }
+
+      td{
+        padding:10px;
+        border:1px solid #ccc;
+      }
+
+      td:nth-child(3),
+      td:nth-child(4){
+        text-align:right;
+      }
+
+      tfoot td{
+        background:#f4f4f4;
+        font-weight:bold;
+      }
+
+      .footer{
+        margin-top:40px;
+        text-align:right;
+        color:#777;
+      }
+
+    </style>
+
+  </head>
+
+  <body>
+
+    <h1>SmartERP</h1>
+
+    <h2>Cash Book</h2>
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>Type</th>
+
+          <th>Narration</th>
+
+          <th>Receipt</th>
+
+          <th>Payment</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+      ${transactions.map(item => `
+
+        <tr>
+
+          <td>${item.type}</td>
+
+          <td>${item.narration}</td>
+
+          <td>
+
+            ${item.type === "Receipt"
+
+              ? "₹ " + Number(item.amount).toLocaleString()
+
+              : "-"}
+
+          </td>
+
+          <td>
+
+            ${item.type === "Payment"
+
+              ? "₹ " + Number(item.amount).toLocaleString()
+
+              : "-"}
+
+          </td>
+
+        </tr>
+
+      `).join("")}
+
+      </tbody>
+
+      <tfoot>
+
+        <tr>
+
+          <td colspan="2">
+
+            Total Receipt
+
+          </td>
+
+          <td>
+
+            ₹ ${Number(report.total_receipt).toLocaleString()}
+
+          </td>
+
+          <td></td>
+
+        </tr>
+
+        <tr>
+
+          <td colspan="2">
+
+            Total Payment
+
+          </td>
+
+          <td></td>
+
+          <td>
+
+            ₹ ${Number(report.total_payment).toLocaleString()}
+
+          </td>
+
+        </tr>
+
+        <tr>
+
+          <td colspan="2">
+
+            Closing Cash
+
+          </td>
+
+          <td colspan="2">
+
+            ₹ ${Number(report.closing_cash).toLocaleString()}
+
+          </td>
+
+        </tr>
+
+      </tfoot>
+
+    </table>
+
+    <div class="footer">
+
+      Generated :
+      ${new Date().toLocaleString()}
+
+    </div>
+
+  </body>
+
+  </html>
+
+  `);
+
+  printWindow.document.close();
+
+  printWindow.focus();
+
+  printWindow.print();
+
+  printWindow.close();
+
+};
+
+
+/* ==========================================
+   DOWNLOAD PDF
+========================================== */
+
+export const downloadCashBookPDF = (report) => {
+
+  const doc = new jsPDF();
+
+  doc.setFontSize(22);
+
+  doc.text("SmartERP", 14, 18);
+
+  doc.setFontSize(16);
+
+  doc.text("Cash Book", 14, 30);
+
+  doc.setFontSize(10);
+
+  doc.text(
+
+    `Generated : ${new Date().toLocaleString()}`,
+
+    14,
+
+    38
+
+  );
+
+  autoTable(doc, {
+
+    startY:45,
+
+    head:[
+
+      [
+
+        "Type",
+
+        "Narration",
+
+        "Receipt",
+
+        "Payment"
+
+      ]
+
+    ],
+
+    body:(report.cash_book || []).map(item => [
+
+      item.type,
+
+      item.narration,
+
+      item.type === "Receipt"
+
+        ? `₹ ${Number(item.amount).toLocaleString()}`
+
+        : "-",
+
+      item.type === "Payment"
+
+        ? `₹ ${Number(item.amount).toLocaleString()}`
+
+        : "-"
+
+    ]),
+
+    foot:[
+
+      [
+
+        "Total Receipt",
+
+        "",
+
+        `₹ ${Number(report.total_receipt).toLocaleString()}`,
+
+        ""
+
+      ],
+
+      [
+
+        "Total Payment",
+
+        "",
+
+        "",
+
+        `₹ ${Number(report.total_payment).toLocaleString()}`
+
+      ],
+
+      [
+
+        "Closing Cash",
+
+        "",
+
+        "",
+
+        `₹ ${Number(report.closing_cash).toLocaleString()}`
+
+      ]
+
+    ],
+
+    styles:{
+
+      fontSize:11,
+
+      cellPadding:3
+
+    },
+
+    headStyles:{
+
+      fillColor:[31,41,55]
+
+    },
+
+    footStyles:{
+
+      fillColor:[22,163,74]
+
+    }
+
+  });
+
+  doc.save("CashBook.pdf");
+
+};
